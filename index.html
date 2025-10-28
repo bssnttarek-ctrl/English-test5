@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive English Quiz - Mrs/Bassant Tareq</title>
+    <style>
+        /* --- General Reset and Body Styling --- */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- Header Styling --- */
+        .header {
+            background: linear-gradient(90deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            padding: 40px 20px 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.8em;
+            margin: 0;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            margin-top: 5px;
+            font-style: italic;
+            opacity: 0.9;
+        }
+
+        /* --- Main Content Layout --- */
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: auto;
+            padding: 20px;
+            flex-grow: 1;
+        }
+
+        /* --- Student Name Input Styling --- */
+        .student-info {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            border-left: 5px solid #ff6b6b;
+        }
+
+        .student-info label {
+            display: block;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #4a4a4a;
+        }
+
+        .student-info input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            box-sizing: border-box;
+        }
+
+        .student-info input[type="text"]:focus {
+            border-color: #2575fc;
+            box-shadow: 0 0 8px rgba(37, 117, 252, 0.3);
+            outline: none;
+        }
+
+        /* --- Quiz Card Styling --- */
+        .quiz-card {
+            background-color: #fff;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-left: 6px solid;
+            overflow: hidden; /* To contain border-radius shadow */
+        }
+
+        .quiz-card:nth-child(4n+1) { border-left-color: #4CAF50; } /* Green */
+        .quiz-card:nth-child(4n+2) { border-left-color: #FF9800; } /* Orange */
+        .quiz-card:nth-child(4n+3) { border-left-color: #2196F3; } /* Blue */
+        .quiz-card:nth-child(4n+4) { border-left-color: #E91E63; } /* Pink */
+
+        .quiz-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .question-text {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        /* --- Radio Button Options Styling --- */
+        .options-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s, box-shadow 0.2s, border-color 0.2s;
+            border: 1px solid #eee;
+        }
+
+        .option-label:hover {
+            background-color: #eef;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .option-label input[type="radio"] {
+            margin-right: 10px;
+            transform: scale(1.2);
+            accent-color: #2575fc;
+        }
+
+        .option-label span {
+            font-weight: 500;
+            color: #555;
+        }
+
+        /* Correct/Incorrect feedback styling (after finishing) */
+        .correct-answer {
+            background-color: #e8f5e9 !important; /* Light Green */
+            border-color: #4CAF50 !important;
+            font-weight: bold;
+        }
+
+        .incorrect-selected {
+            background-color: #ffebee !important; /* Light Red */
+            border-color: #F44336 !important;
+            font-weight: bold;
+        }
+
+        /* --- Finish Button and Score Section --- */
+        .finish-btn-container {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .finish-btn {
+            padding: 15px 30px;
+            font-size: 1.2em;
+            font-weight: 700;
+            color: white;
+            background: linear-gradient(45deg, #FF6B6B, #FF8E53);
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(255, 107, 107, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .finish-btn:hover {
+            background: linear-gradient(45deg, #FF8E53, #FF6B6B);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(255, 107, 107, 0.6);
+        }
+
+        .finish-btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 5px rgba(255, 107, 107, 0.6);
+        }
+
+        #score-section {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            margin-top: 30px;
+            border-top: 5px solid #2575fc;
+            display: none; /* Hidden by default */
+        }
+
+        #score-section h2 {
+            color: #2575fc;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        #feedback {
+            font-size: 1.5em;
+            font-weight: 700;
+            margin-top: 15px;
+        }
+
+        /* --- WhatsApp Button Styling --- */
+        #whatsapp-btn {
+            margin-top: 20px;
+            padding: 12px 25px;
+            font-size: 1.1em;
+            font-weight: 600;
+            color: white;
+            background-color: #25D366; /* WhatsApp Green */
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(37, 211, 102, 0.4);
+            transition: all 0.3s ease;
+            display: none; /* Hidden by default */
+        }
+
+        #whatsapp-btn:hover {
+            background-color: #128C7E;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(37, 211, 102, 0.6);
+        }
+
+        #whatsapp-btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 5px rgba(37, 211, 102, 0.6);
+        }
+
+        /* --- Footer (Optional but good practice) --- */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 0.9em;
+            color: #777;
+            margin-top: 30px;
+        }
+
+        /* --- Media Queries for Responsiveness --- */
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            .header p {
+                font-size: 1em;
+            }
+            .container {
+                width: 95%;
+                padding: 10px;
+            }
+            .quiz-card {
+                padding: 15px;
+            }
+            .question-text {
+                font-size: 1.1em;
+            }
+            .option-label {
+                padding: 10px;
+            }
+            .options-group {
+                grid-template-columns: 1fr; /* Stack options on mobile */
+            }
+            .finish-btn {
+                width: 100%;
+                padding: 15px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>👉 Mrs/Bassant Tareq</h1>
+        <p>Interactive English Quiz</p>
+    </div>
+
+    <div class="container">
+        <div class="student-info">
+            <label for="student-name">Please enter your name to start:</label>
+            <input type="text" id="student-name" placeholder="Your Full Name" required>
+        </div>
+
+        <form id="quiz-form">
+            <script>
+                const quizData = [
+                    { q: "1. It's important to .................... the Nile River.", options: ["a. pollute", "b. protect", "c. cover", "d. drink"], answer: "b. protect" },
+                    { q: "2. .................... in the Nile River are called water weeds.", options: ["a. animals", "b. insects", "c. plants", "d. fish"], answer: "c. plants" },
+                    { q: "3. Insects give lizards ....................", options: ["a. water", "b. energy", "c. rock", "d. home"], answer: "b. energy" },
+                    { q: "4. She .................... watches cartoons because she prefers reading.", options: ["a. always", "b. never", "c. often", "d. doesn't"], answer: "b. never" },
+                    { q: "5. .................... are strong and dangerous river animals.", options: ["a. cats", "b. parrots", "c. crocodiles", "d. turtles"], answer: "c. crocodiles" },
+                    { q: "6. Each animal in the desert has a/an .................... role to play.", options: ["a. simple", "b. easy", "c. important", "d. funny"], answer: "c. important" },
+                    { q: "7. We sit in the .................... of the tree to get some rest.", options: ["a. shade", "b. sea", "c. leaves", "d. fruit"], answer: "a. shade" },
+                    { q: "8. Doctors check patients, .................... diseases and provide treatments.", options: ["a. diagnose", "b. build", "c. decorate", "d. respect"], answer: "a. diagnose" },
+                    { q: "9. .................... your hands before and after eating.", options: ["a. exercise", "b. brush", "c. wash", "d. watch"], answer: "c. wash" },
+                    { q: "10. Lizards eat insects to get ....................", options: ["a. feathers", "b. drink", "c. energy", "d. birds"], answer: "c. energy" },
+                    { q: "11. Can you give me the .................... to choose my meal?", options: ["a. notebook", "b. book", "c. menu", "d. ticket"], answer: "c. menu" },
+                    { q: "12. We usually .................... lunch at 2 o'clock every day.", options: ["a. eat", "b. eats", "c. eating", "d. to eat"], answer: "a. eat" },
+                    { q: "13. We .................... sleep late on school days because we wake up early.", options: ["a. often", "b. sometimes", "c. always", "d. never"], answer: "d. never" },
+                    { q: "14. My sister always .................... her room.", options: ["a. to clean", "b. cleaning", "c. cleans", "d. clean"], answer: "c. cleans" },
+                    { q: "15. He works as a chef in a big ....................", options: ["a. restaurant", "b. museum", "c. playground", "d. garden"], answer: "a. restaurant" },
+                    { q: "16. The heart is a very important .................... in our body.", options: ["a. bone", "b. organ", "c. activity", "d. sport"], answer: "b. organ" },
+                    { q: "17. Exercising regularly helps us lose .................... and become fit.", options: ["a. money", "b. energy", "c. weight", "d. game"], answer: "c. weight" },
+                    { q: "18. Sports make our bodies ....................", options: ["a. stronger", "b. weaker", "c. sicker", "d. worse"], answer: "a. stronger" },
+                    { q: "19. Fruits and vegetables give us .................... that our bodies need.", options: ["a. soda", "b. sports", "c. games", "d. vitamins"], answer: "d. vitamins" },
+                    { q: "20. The heart is one of the most important .................... of our body.", options: ["a. helpers", "b. organs", "c. tools", "d. machines"], answer: "b. organs" },
+                    { q: "21. Is there .................... water in the bottle?", options: ["a. some", "b. any", "c. a", "d. an"], answer: "b. any" },
+                    { q: "22. I saw .................... elephant at the zoo.", options: ["a. some", "b. any", "c. a", "d. an"], answer: "d. an" },
+                    { q: "23. A .................... is a dark shadow created when sunlight is blocked by something.", options: ["a. trunk", "b. shade", "c. branch", "d. soil"], answer: "b. shade" },
+                    { q: "24. She .................... her plant, so it dies.", options: ["a. always waters", "b. rarely waters", "c. waters often", "d. waters rarely"], answer: "b. rarely waters" },
+                    { q: "25. I read every day to .................... my knowledge.", options: ["a. increase", "b. read", "c. lose", "d. beat"], answer: "a. increase" },
+                    { q: "26. After the accident, he went to the hospital for ....................", options: ["a. rest", "b. test", "c. fun", "d. some"], answer: "b. test" },
+                    { q: "27. I buy some .................... at the market to make my favorite recipe.", options: ["a. clothes", "b. prices", "c. rules", "d. ingredients"], answer: "d. ingredients" },
+                    { q: "28. At restaurants, we choose our favorite meal from the ....................", options: ["a. book", "b. menu", "c. newspaper", "d. recipe"], answer: "b. menu" },
+                    { q: "29. He .................... football after school because he loves it.", options: ["a. usually play", "b. play usually", "c. usually plays", "d. plays usually"], answer: "c. usually plays" },
+                    { q: "30. Snakes often eat small animals like .................... or lizards.", options: ["a. rats", "b. hippos", "c. camels", "d. lions"], answer: "a. rats" },
+                    { q: "31. Birds eat small fish, ...................., and even plants near the river.", options: ["a. insects", "b. trees", "c. turtles", "d. crocodiles"], answer: "a. insects" },
+                    { q: "32. Humans need water, food and air to ....................", options: ["a. swim", "b. harm", "c. leave", "d. survive"], answer: "d. survive" },
+                    { q: "33. To .................... means to identify the cause of a problem or illness.", options: ["a. transport", "b. diagnose", "c. provide", "d. receive"], answer: "b. diagnose" },
+                    { q: "34. Doctors, nurses, and .................... are healthcare workers.", options: ["a. mechanics", "b. drivers", "c. pharmacists", "d. patients"], answer: "c. pharmacists" },
+                    { q: "35. To be .................... means to be healthy and strong because you exercise.", options: ["a. stressed", "b. fat", "c. fit", "d. tired"], answer: "c. fit" },
+                    { q: "36. Eating healthy food and playing sports .................... energy.", options: ["a. stop", "b. pick", "c. increase", "d. reduce"], answer: "c. increase" },
+                    { q: "37. Our teacher gave us some useful .................... to pass the exam.", options: ["a. erasers", "b. tips", "c. nutrients", "d. pencils"], answer: "b. tips" },
+                    { q: "38. Do you have .................... pencils?", options: ["a. any", "b. a", "c. an", "d. some"], answer: "a. any" },
+                    { q: "39. We ate .................... sweets after lunch.", options: ["a. any", "b. a", "c. an", "d. some"], answer: "d. some" },
+                    { q: "40. When I get scared, my heart .................... faster.", options: ["a. beats", "b. picks", "c. grows", "d. remembers"], answer: "a. beats" }
+                ];
+
+                const quizForm = document.getElementById('quiz-form');
+
+                // Function to render the quiz questions
+                function renderQuiz() {
+                    let html = '';
+                    quizData.forEach((item, index) => {
+                        const qNum = index + 1;
+                        html += `
+                            <div class="quiz-card" data-q-index="${index}">
+                                <div class="question-text">${item.q}</div>
+                                <div class="options-group">
+                        `;
+                        item.options.forEach(option => {
+                            const optionValue = option.split('. ')[1].trim(); // Extracts the word after "a. "
+                            const optionLetter = option.split('. ')[0].trim();
+                            const optionId = `q${qNum}-${optionLetter}`;
+                            html += `
+                                <label class="option-label" for="${optionId}">
+                                    <input type="radio" id="${optionId}" name="q${qNum}" value="${optionValue}">
+                                    <span>${option}</span>
+                                </label>
+                            `;
+                        });
+                        html += `
+                                </div>
+                            </div>
+                        `;
+                    });
+                    quizForm.innerHTML = html;
+                }
+
+                // Function to handle the quiz submission and scoring
+                function finishQuiz(event) {
+                    event.preventDefault();
+
+                    const studentNameInput = document.getElementById('student-name');
+                    const studentName = studentNameInput.value.trim();
+                    if (!studentName) {
+                        alert("Please enter your name before finishing the quiz.");
+                        studentNameInput.focus();
+                        return;
+                    }
+
+                    let score = 0;
+                    const totalQuestions = quizData.length;
+                    const formData = new FormData(quizForm);
+
+                    // 1. Calculate Score and Get Feedback
+                    quizData.forEach((item, index) => {
+                        const qNum = index + 1;
+                        const userAnswer = formData.get(`q${qNum}`);
+                        // Standardize the answer for comparison
+                        const correctAnswer = item.answer.split('. ')[1].trim().toLowerCase();
+
+                        // Auto-Correction logic
+                        if (userAnswer && userAnswer.toLowerCase() === correctAnswer) {
+                            score++;
+                        }
+                    });
+
+                    // 2. Display Score and Feedback
+                    const scoreSection = document.getElementById('score-section');
+                    const scoreDisplay = document.getElementById('score-display');
+                    const feedbackDisplay = document.getElementById('feedback');
+                    const whatsappBtn = document.getElementById('whatsapp-btn');
+                    const percentage = (score / totalQuestions) * 100;
+
+                    scoreDisplay.textContent = `Score: ${score}/${totalQuestions}`;
+
+                    let feedbackMessage = "";
+                    let feedbackColor = "";
+
+                    if (percentage === 100) {
+                        feedbackMessage = "🌟 Excellent! You got a perfect score!";
+                        feedbackColor = "#4CAF50"; // Green
+                    } else if (percentage >= 75) {
+                        feedbackMessage = "👍 Good job! You did very well.";
+                        feedbackColor = "#FF9800"; // Orange
+                    } else {
+                        feedbackMessage = "💪 Keep practicing! You can do better.";
+                        feedbackColor = "#F44336"; // Red
+                    }
+
+                    feedbackDisplay.innerHTML = feedbackMessage;
+                    feedbackDisplay.style.color = feedbackColor;
+
+                    scoreSection.style.display = 'block';
+                    whatsappBtn.style.display = 'block';
+                    whatsappBtn.onclick = () => sendWhatsAppResult(studentName, score, totalQuestions);
+                    
+                    // Scroll to the score section
+                    scoreSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+                    // 3. Highlight Correct/Incorrect Answers on the Quiz Cards
+                    highlightAnswers(formData);
+                    
+                    // Disable the Finish Button to prevent resubmission
+                    event.target.disabled = true;
+                    event.target.textContent = "Quiz Finished";
+                }
+
+                function highlightAnswers(formData) {
+                    const quizCards = document.querySelectorAll('.quiz-card');
+                    quizCards.forEach((card, index) => {
+                        const qNum = index + 1;
+                        const item = quizData[index];
+                        const userAnswer = formData.get(`q${qNum}`);
+                        const correctAnswer = item.answer.split('. ')[1].trim().toLowerCase();
+
+                        card.querySelectorAll('.option-label').forEach(label => {
+                            const radio = label.querySelector('input[type="radio"]');
+                            const radioValue = radio.value.toLowerCase();
+
+                            // 1. Mark correct answer
+                            if (radioValue === correctAnswer) {
+                                label.classList.add('correct-answer');
+                            }
+
+                            // 2. Mark incorrect selected answer
+                            if (userAnswer && radioValue === userAnswer.toLowerCase() && radioValue !== correctAnswer) {
+                                label.classList.add('incorrect-selected');
+                            }
+
+                            // Disable all radio buttons
+                            radio.disabled = true;
+                        });
+                    });
+                }
+
+                // Function to construct and open the WhatsApp link
+                function sendWhatsAppResult(name, score, total) {
+                    const phoneNumber = "201063053219"; // +201063053219 without the '+'
+                    const message = `Hello, I’m ${name}. My score is ${score}/${total}.`;
+                    const whatsappURL = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+                    window.open(whatsappURL, '_blank');
+                }
+
+                // Initial render of the quiz
+                document.addEventListener('DOMContentLoaded', () => {
+                    renderQuiz();
+                    const finishButton = document.createElement('button');
+                    finishButton.className = 'finish-btn';
+                    finishButton.type = 'submit';
+                    finishButton.textContent = 'Finish and See Score';
+                    
+                    const finishBtnContainer = document.createElement('div');
+                    finishBtnContainer.className = 'finish-btn-container';
+                    finishBtnContainer.appendChild(finishButton);
+                    
+                    quizForm.insertAdjacentElement('afterend', finishBtnContainer);
+                    
+                    // Attach the submit handler to the form
+                    quizForm.addEventListener('submit', finishQuiz);
+                });
+            </script>
+        </form>
+        
+        <div id="score-section">
+            <h2>Quiz Result</h2>
+            <div id="score-display"></div>
+            <p id="feedback"></p>
+            <button id="whatsapp-btn">📩 Send Your Result via WhatsApp</button>
+        </div>
+    </div>
+
+</body>
+</html>
